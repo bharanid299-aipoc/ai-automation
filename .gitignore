@@ -1,0 +1,11 @@
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+freellmapi/
+*.mp4
+*.wav
+*.mp3
+output/
+__pycache__/

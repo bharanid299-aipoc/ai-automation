@@ -1,0 +1,96 @@
+name: Code-to-Video Factory
+
+on:
+  repository_dispatch:
+    types: [generate-video]
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      script_id: ${{ steps.meta.outputs.script_id }}
+      clip_indices: ${{ steps.meta.outputs.clip_indices }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install -r requirements.txt
+      - name: Save incoming script JSON
+        id: meta
+        env:
+          PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+        run: |
+          python3 - << 'PY'
+          import json, os
+          payload = json.loads(os.environ["PAYLOAD"])
+          script_id = payload["script_id"]
+          job_dir = os.path.join("jobs", script_id)
+          os.makedirs(job_dir, exist_ok=True)
+          with open(os.path.join(job_dir, "script.json"), "w", encoding="utf-8") as f:
+              json.dump(payload, f, indent=2)
+          indices = [int(c["clip_index"]) for c in payload["clips"]]
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"script_id={script_id}\n")
+              out.write(f"clip_indices={json.dumps(indices)}\n")
+          PY
+      - name: Generate voiceovers
+        run: python3 pipeline/tts.py "jobs/${{ steps.meta.outputs.script_id }}"
+      - name: Generate scene code (with auto-fix loop)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: python3 pipeline/generate_scenes.py "jobs/${{ steps.meta.outputs.script_id }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: job-assets
+          path: jobs/${{ steps.meta.outputs.script_id }}/
+
+  render-clips:
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        clip_index: ${{ fromJson(needs.prepare.outputs.clip_indices) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: job-assets
+          path: jobs/${{ needs.prepare.outputs.script_id }}/
+      - name: Render single clip
+        run: python3 pipeline/render_runner.py "jobs/${{ needs.prepare.outputs.script_id }}" "${{ matrix.clip_index }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rendered-clip-${{ matrix.clip_index }}
+          path: jobs/${{ needs.prepare.outputs.script_id }}/clips/clip_*.mp4
+
+  stitch:
+    needs: [prepare, render-clips]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          name: job-assets
+          path: jobs/${{ needs.prepare.outputs.script_id }}/
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: rendered-clip-*
+          merge-multiple: true
+          path: jobs/${{ needs.prepare.outputs.script_id }}/clips/
+      - name: Stitch final video
+        run: python3 pipeline/stitch.py "jobs/${{ needs.prepare.outputs.script_id }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-video-${{ needs.prepare.outputs.script_id }}
+          path: jobs/${{ needs.prepare.outputs.script_id }}/clips/final.mp4
