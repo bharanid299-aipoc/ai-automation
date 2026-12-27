@@ -320,7 +320,7 @@ def finish_frame(img, on_screen_text, t, duration, target_w=1280, target_h=720, 
     if img.mode != "RGB":
         img = img.convert("RGB")
     img = apply_ambient_occlusion(img, strength=0.28, radius=16)
-    img = apply_emissive_bloom(img, threshold=195, blur_radius=14, intensity=0.55)
+    img = apply_emissive_bloom(img, threshold=225, blur_radius=12, intensity=0.22)
     img = apply_color_grade(img, contrast=1.10, saturation=0.90)
     img = apply_vignette(img, vignette)
     img = apply_film_grain(img, grain, seed=int(t * 24))

@@ -87,6 +87,12 @@ IMPORTANT RULES:
 - Use math.pi (never math.math.pi).
 - Do NOT pass radius/opacity/color/intensity to functions that don't have them above.
 
+PRE-BUILT ART ASSETS (from pipeline.assets import draw_vintage_blimp, draw_ocean_waves, draw_suburban_row):
+- draw_vintage_blimp(img, cx, cy, scale=1.0, tilt_deg=0.0, hull_color=(165,175,188), highlight_color=(225,232,240), shadow_color=(72,82,96)) -> RGB Image
+- draw_ocean_waves(img, horizon_y, t, base_rgb=(18,28,40), crest_rgb=(95,118,138), layers=5) -> RGB Image
+- draw_suburban_row(img, ground_y, offset_x=0.0, silhouette_rgb=(16,20,28), window_rgb=(245,198,108)) -> RGB Image
+Whenever a scene features an airship/blimp, ocean, or suburban neighborhood, ALWAYS call these helpers instead of drawing plain ellipses/rectangles.
+
 REQUIRED SIGNATURE:
 def render_frame(t: float, duration: float, width: int = 1280, height: int = 720) -> Image.Image:
 
