@@ -35,12 +35,20 @@ def draw_fog_band(img, y_center, band_height=140, color_rgb=(210, 220, 232), alp
     if isinstance(band_height, (tuple, list)):
         color_rgb = band_height[:3]
         band_height = kwargs.get("height_spread", kwargs.get("radius", 140))
+    if "height_spread" in kwargs:
+        band_height = kwargs["height_spread"]
+    if "radius" in kwargs:
+        band_height = kwargs["radius"]
     if "color" in kwargs:
-        color_rgb = kwargs["color"][:3]
+        c = kwargs["color"]
+        color_rgb = c[:3]
+        if len(c) == 4 and "opacity" not in kwargs:
+            alpha = int(c[3])
     if "opacity" in kwargs:
         op = kwargs["opacity"]
         alpha = int(op * 255) if isinstance(op, float) and op <= 1.0 else int(op)
-    band_height = int(max(10, band_height))
+    band_height = int(max(10, float(band_height)))
+    y_center = float(y_center)
     w, h = img.size
     overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
@@ -51,23 +59,38 @@ def draw_fog_band(img, y_center, band_height=140, color_rgb=(210, 220, 232), alp
         pts.append((x, y))
     pts.append((w, y_center + band_height))
     pts.append((0, y_center + band_height))
-    draw.polygon(pts, fill=(*color_rgb, int(alpha)))
+    draw.polygon(pts, fill=(*color_rgb[:3], int(max(0, min(255, alpha)))))
     overlay = overlay.filter(ImageFilter.GaussianBlur(radius=max(6, int(band_height * 0.22))))
     return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
 
-def draw_glow(img, cx, cy, radius=80, color_rgb=(255, 195, 110), alpha=120, **kwargs):
+def draw_glow(img, *args, **kwargs):
+    if len(args) >= 1 and isinstance(args[0], (tuple, list)):
+        cx, cy = float(args[0][0]), float(args[0][1])
+        radius = float(args[1]) if len(args) > 1 else float(kwargs.get("radius", 120))
+        color_rgb = args[2] if len(args) > 2 else kwargs.get("color_rgb", kwargs.get("color", (255, 195, 110)))
+        alpha = args[3] if len(args) > 3 else kwargs.get("alpha", 120)
+    else:
+        cx = float(args[0]) if len(args) > 0 else float(kwargs.get("cx", img.size[0] / 2))
+        cy = float(args[1]) if len(args) > 1 else float(kwargs.get("cy", img.size[1] / 2))
+        radius = float(args[2]) if len(args) > 2 else float(kwargs.get("radius", 120))
+        color_rgb = args[3] if len(args) > 3 else kwargs.get("color_rgb", kwargs.get("color", (255, 195, 110)))
+        alpha = args[4] if len(args) > 4 else kwargs.get("alpha", 120)
     if "color" in kwargs:
-        color_rgb = kwargs["color"][:3]
+        color_rgb = kwargs["color"]
+    if isinstance(color_rgb, (tuple, list)) and len(color_rgb) == 4:
+        alpha = int(color_rgb[3])
+        color_rgb = color_rgb[:3]
     if "opacity" in kwargs:
         op = kwargs["opacity"]
         alpha = int(op * 255) if isinstance(op, float) and op <= 1.0 else int(op)
     w, h = img.size
     overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
-    r = int(radius)
-    draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(*color_rgb, int(alpha)))
+    r = max(1, int(radius))
+    draw.ellipse([int(cx - r), int(cy - r), int(cx + r), int(cy + r)], fill=(*color_rgb[:3], int(max(0, min(255, alpha)))))
     overlay = overlay.filter(ImageFilter.GaussianBlur(radius=max(4, int(r * 0.55))))
     return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+
 
 # ---------------- 1. Displacement Mapping ----------------
 def apply_displacement_map(img, strength=6.0, freq=0.025, phase=0.0):
