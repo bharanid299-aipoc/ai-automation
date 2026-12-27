@@ -87,6 +87,8 @@ EXACT pipeline.fx FUNCTION SIGNATURES (use ONLY these exact parameter names):
 IMPORTANT RULES:
 - Whenever calling Image.alpha_composite(a, b), convert BOTH images with .convert("RGBA") first, then .convert("RGB") after.
 - Use math.pi (never math.math.pi).
+- Any overlay passed to Image.alpha_composite() MUST be created with Image.new('RGBA', img.size, (0, 0, 0, 0)) so dimensions always match.
+
 - Do NOT pass radius/opacity/color/intensity to functions that don't have them above.
 
 PRE-BUILT ART ASSETS (from pipeline.assets import draw_vintage_blimp, draw_ocean_waves, draw_suburban_row):

@@ -2,7 +2,7 @@ import math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-def draw_vintage_blimp(img, cx, cy, scale=1.0, tilt_deg=0.0, hull_color=(165, 175, 188), highlight_color=(225, 232, 240), shadow_color=(72, 82, 96)):
+def draw_vintage_blimp(img, cx, cy, scale=1.0, tilt_deg=0.0, hull_color=(165, 175, 188), highlight_color=(225, 232, 240), shadow_color=(72, 82, 96), **kwargs):
     """Draws a detailed 1940s Navy L-8 blimp with tapered hull, shaded ribs, tail fins, gondola, windows, and rigging."""
     bw, bh = int(680 * scale), int(340 * scale)
     layer = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
@@ -61,7 +61,7 @@ def draw_vintage_blimp(img, cx, cy, scale=1.0, tilt_deg=0.0, hull_color=(165, 17
     base.alpha_composite(layer, dest=(paste_x, paste_y))
     return base.convert("RGB")
 
-def draw_ocean_waves(img, horizon_y, t, base_rgb=(18, 28, 40), crest_rgb=(95, 118, 138), layers=5):
+def draw_ocean_waves(img, horizon_y, t, base_rgb=(18, 28, 40), crest_rgb=(95, 118, 138), layers=5, **kwargs):
     w, h = img.size
     out = img.convert("RGBA")
     for i in range(layers):
@@ -83,7 +83,7 @@ def draw_ocean_waves(img, horizon_y, t, base_rgb=(18, 28, 40), crest_rgb=(95, 11
         out = Image.alpha_composite(out, layer)
     return out.convert("RGB")
 
-def draw_suburban_row(img, ground_y, offset_x=0.0, silhouette_rgb=(16, 20, 28), window_rgb=(245, 198, 108)):
+def draw_suburban_row(img, ground_y, offset_x=0.0, silhouette_rgb=(16, 20, 28), window_rgb=(245, 198, 108), **kwargs):
     w, h = img.size
     out = img.convert("RGBA")
     layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
