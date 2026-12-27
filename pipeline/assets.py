@@ -25,6 +25,8 @@ def draw_vintage_blimp(img, cx, cy, scale=1.0, tilt_deg=0.0, hull_color=(165, 17
 
     # Main hull base
     d.ellipse([ox - rx, oy - ry, ox + rx, oy + ry], fill=(*hull_color[:3], 255), outline=(*shadow_color[:3], 255), width=max(1, int(2 * scale)))
+    # Crisp pale rim-light arc so hull separates from dark backgrounds
+    d.arc([ox - rx, oy - ry, ox + rx, oy + ry], start=190, end=350, fill=(235, 242, 250, 190), width=max(1, int(2.5 * scale)))
     # Top rim highlight band
     d.ellipse([ox - int(rx * 0.88), oy - int(ry * 0.86), ox + int(rx * 0.88), oy + int(ry * 0.12)], fill=(*highlight_color[:3], 130))
     # Bottom underside shadow

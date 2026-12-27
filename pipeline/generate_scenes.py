@@ -33,8 +33,10 @@ STYLE_PRESETS = {
         "4 parallax layers (sky gradient, distant hills/waves at 0.15x, detailed subject at 0.5x, foreground fog at 1.0x)."
     ),
     "noir_cutout": (
-        "High-Contrast Film Noir Cutout: stark charcoal, deep black, and warm cream/ivory silhouettes. "
-        "Dramatic diagonal volumetric light beams/searchlights, animated rain streaks, hard-edged paper cutout shadows."
+        "High-Contrast Atmospheric Film Noir Cutout: NEVER use pure black #000000 sky—always use a rich slate-to-mist gradient "
+        "(e.g. (22, 32, 46) to (68, 82, 98)). Do NOT scatter starfield dots; use slanted mist/rain particles (speed_x=-40, speed_y=180). "
+        "Use dramatic diagonal searchlights, layered silhouettes with parallax offset_x drift, apply_planar_reflection() over water, "
+        "and if the clip describes a crash/impact/wire hit, call camera_shake(img, t, impact_t=duration*0.68) with an amber spark burst."
     ),
     "blueprint_schematic": (
         "Technical Blueprint Schematic: deep navy (#0b1a2e) background with subtle crisp grid lines, "

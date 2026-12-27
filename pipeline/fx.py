@@ -266,6 +266,26 @@ def draw_particles(img, t, count=70, color_rgb=(220, 230, 240), speed_x=18.0, sp
         draw.ellipse([px - r, py - r, px + r, py + r], fill=(int(color_rgb[0]), int(color_rgb[1]), int(color_rgb[2]), int(alphas[i])))
     return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
 
+
+def camera_zoom(img, zoom=1.0, pan_x=0.0, pan_y=0.0):
+    w, h = img.size
+    zoom = max(1.0, float(zoom))
+    cw, ch = w / zoom, h / zoom
+    cx = (w / 2.0) + float(pan_x)
+    cy = (h / 2.0) + float(pan_y)
+    x0 = max(0.0, min(w - cw, cx - cw / 2.0))
+    y0 = max(0.0, min(h - ch, cy - ch / 2.0))
+    cropped = img.crop((x0, y0, x0 + cw, y0 + ch))
+    return cropped.resize((w, h), Image.Resampling.BILINEAR)
+
+def camera_shake(img, t, impact_t=None, duration=0.45, strength=6.0):
+    if impact_t is None or t < impact_t or t > impact_t + duration:
+        return img
+    decay = 1.0 - (t - impact_t) / duration
+    dx = int(math.sin((t - impact_t) * 65.0) * strength * decay)
+    dy = int(math.cos((t - impact_t) * 52.0) * strength * decay * 0.7)
+    return img.transform(img.size, Image.Transform.AFFINE, (1, 0, dx, 0, 1, dy), resample=Image.Resampling.BILINEAR)
+
 # ---------------- Post-Processing ----------------
 def apply_vignette(img, strength=0.42, **kwargs):
     if "intensity" in kwargs:
@@ -315,6 +335,8 @@ def draw_lower_third(img, text, t, duration):
     return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
 
 def finish_frame(img, on_screen_text, t, duration, target_w=1280, target_h=720, grain=5.5, vignette=0.42):
+    p = ease_in_out_sine(t / max(duration, 0.01))
+    img = camera_zoom(img, zoom=1.0 + 0.07 * p, pan_x=(p - 0.5) * 18.0)
     if img.size != (target_w, target_h):
         img = img.resize((target_w, target_h), Image.Resampling.LANCZOS)
     if img.mode != "RGB":
