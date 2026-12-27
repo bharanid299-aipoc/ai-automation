@@ -58,6 +58,35 @@ Only import standard library modules plus:
 - PIL (Image, ImageDraw, ImageFilter, ImageFont)
 - pipeline.fx (lerp, ease_in_out_sine, ease_out_cubic, cairo_surface_to_pil, vertical_gradient, draw_fog_band, draw_glow, apply_vignette, apply_film_grain, draw_lower_third, finish_frame)
 
+EXACT pipeline.fx FUNCTION SIGNATURES (use ONLY these exact parameter names):
+- lerp(a, b, t) -> float
+- ease_in_out_sine(t) -> float
+- ease_out_cubic(t) -> float
+- vertical_gradient(width, height, top_rgb, bottom_rgb) -> RGB Image
+- draw_fog_band(img, y_center, band_height, color_rgb=(210, 220, 232), alpha=70, phase=0.0, amplitude=18) -> RGB Image
+- draw_glow(img, cx, cy, radius, color_rgb=(255, 195, 110), alpha=120) -> RGB Image
+- apply_displacement_map(img, strength=6.0, freq=0.025, phase=0.0) -> RGB Image
+- apply_flow_map(img, t, strength=8.0, scale=0.015) -> RGB Image
+- generate_pbr_texture(width, height, base_rgb=(90, 98, 108), roughness=0.5, bump_strength=18.0, seed=42) -> RGB Image
+- apply_planar_reflection(img, horizon_y, wave_strength=4.0, phase=0.0, reflectivity=0.45) -> RGB Image
+- apply_emissive_bloom(img, threshold=190, blur_radius=18, intensity=0.85) -> RGB Image
+- draw_volumetric_light(img, origin_xy, target_xy, spread=180, color_rgb=(255, 224, 150), alpha=70) -> RGB Image
+- draw_soft_shadow(img, bbox, blur=16, alpha=110) -> RGB Image
+- apply_ambient_occlusion(img, strength=0.35, radius=18) -> RGB Image
+- apply_color_grade(img, contrast=1.12, saturation=0.88, shadow_tint=(0.94, 0.98, 1.06), highlight_tint=(1.05, 1.01, 0.94)) -> RGB Image
+- draw_fractal_tree(draw, x, y, length, angle=-math.pi/2, depth=5, color=(18, 24, 30), width=6) -> None
+- apply_alpha_mask(base_img, layer_img, mask_img) -> RGB Image
+- scatter_instances(draw_fn, count, area_bbox, seed=7) -> None
+- draw_particles(img, t, count=70, color_rgb=(220, 230, 240), speed_x=18.0, speed_y=45.0, size=2, seed=99) -> RGB Image
+- apply_vignette(img, strength=0.42) -> RGB Image
+- apply_film_grain(img, amount=5.5, seed=0) -> RGB Image
+- finish_frame(img, on_screen_text, t, duration, target_w=1280, target_h=720, grain=5.5, vignette=0.42) -> RGB Image
+
+IMPORTANT RULES:
+- Whenever calling Image.alpha_composite(a, b), convert BOTH images with .convert("RGBA") first, then .convert("RGB") after.
+- Use math.pi (never math.math.pi).
+- Do NOT pass radius/opacity/color/intensity to functions that don't have them above.
+
 REQUIRED SIGNATURE:
 def render_frame(t: float, duration: float, width: int = 1280, height: int = 720) -> Image.Image:
 
