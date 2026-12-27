@@ -54,7 +54,7 @@ SYSTEM_PROMPT = """You are a senior Python procedural animation engineer creatin
 Write a single standalone Python module with NO external image files, NO network calls, NO matplotlib, NO cv2.
 Only import standard library modules plus:
 - numpy as np
-- cairo (pycairo) for smooth anti-aliased vector art, Bezier curves, and gradients
+- pipeline.fx helpers: apply_displacement_map, apply_flow_map, generate_pbr_texture, apply_planar_reflection, apply_emissive_bloom, draw_volumetric_light, draw_soft_shadow, apply_ambient_occlusion, apply_color_grade, draw_fractal_tree, apply_alpha_mask, scatter_instances, draw_particles
 - PIL (Image, ImageDraw, ImageFilter, ImageFont)
 - pipeline.fx (lerp, ease_in_out_sine, ease_out_cubic, cairo_surface_to_pil, vertical_gradient, draw_fog_band, draw_glow, apply_vignette, apply_film_grain, draw_lower_third, finish_frame)
 
@@ -63,7 +63,7 @@ def render_frame(t: float, duration: float, width: int = 1280, height: int = 720
 
 ART & SMOOTHNESS RULES:
 1. Build 4 distinct depth layers: (1) multi-stop sky/background gradient, (2) distant horizon/environment moving at 0.15x speed, (3) detailed multi-part subject with rim lighting/highlights/windows/cables moving at 0.5x speed, (4) foreground drifting fog/rain/particles moving at 1.0x speed.
-2. NEVER draw jagged plain rectangles or a single flat oval. Use cairo (pycairo) or draw at 2x supersampling and pass through finish_frame(img, ON_SCREEN_TEXT, t, duration, width, height).
+2. NEVER draw jagged plain rectangles or a single flat oval. Use Pillow + numpy + pipeline.fx helpers (do NOT import cairo) and pass through finish_frame(img, ON_SCREEN_TEXT, t, duration, width, height).
 3. Always use smooth easing: p = ease_in_out_sine(t / max(duration, 0.01)). Include continuous secondary motion (drifting fog, rippling waves, flickering lights, or subtle bobbing).
 4. Cast all coordinates passed to Python range() or Pillow integer draws with int().
 5. Return an RGB PIL.Image of exact size (width, height) by ending render_frame() with finish_frame(...).
