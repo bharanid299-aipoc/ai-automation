@@ -26,18 +26,48 @@ GROQ_MODELS = [
     "openai/gpt-oss-20b",
 ]
 
-SYSTEM_PROMPT = """You are a Python procedural animation engineer creating pure code-to-video documentary scenes.
+STYLE_PRESETS = {
+    "documentary_25d": (
+        "Cinematic 2.5D Documentary: muted slate blue, charcoal, and warm amber highlights. "
+        "Soft atmospheric mist using draw_fog_band(), radial light blooms using draw_glow(), "
+        "4 parallax layers (sky gradient, distant hills/waves at 0.15x, detailed subject at 0.5x, foreground fog at 1.0x)."
+    ),
+    "noir_cutout": (
+        "High-Contrast Film Noir Cutout: stark charcoal, deep black, and warm cream/ivory silhouettes. "
+        "Dramatic diagonal volumetric light beams/searchlights, animated rain streaks, hard-edged paper cutout shadows."
+    ),
+    "blueprint_schematic": (
+        "Technical Blueprint Schematic: deep navy (#0b1a2e) background with subtle crisp grid lines, "
+        "glowing cyan (#5ce1e6) and white line-art diagrams, animated dashed callout lines, sweeping radar arcs."
+    ),
+    "vintage_kodachrome": (
+        "Vintage 1940s Kodachrome Film: warm desaturated sepia, muted teal, and golden amber tones. "
+        "Soft glowing highlights, subtle projector gate jitter (+/- 1px), warm corner light leaks."
+    ),
+    "kinetic_infographic": (
+        "Modern Minimal Kinetic Infographic: clean dark slate background, geometric map contours, "
+        "pulsing location markers, smooth animated route paths, sliding timeline bars, crisp typography."
+    ),
+}
+
+SYSTEM_PROMPT = """You are a senior Python procedural animation engineer creating high-craft, anti-aliased pure code-to-video documentary scenes.
 Write a single standalone Python module with NO external image files, NO network calls, NO matplotlib, NO cv2.
-Only import standard library modules plus: numpy as np, PIL (Image, ImageDraw, ImageFont, ImageFilter), and pipeline.fx (vertical_gradient, apply_vignette, apply_film_grain, draw_lower_third).
+Only import standard library modules plus:
+- numpy as np
+- cairo (pycairo) for smooth anti-aliased vector art, Bezier curves, and gradients
+- PIL (Image, ImageDraw, ImageFilter, ImageFont)
+- pipeline.fx (lerp, ease_in_out_sine, ease_out_cubic, cairo_surface_to_pil, vertical_gradient, draw_fog_band, draw_glow, apply_vignette, apply_film_grain, draw_lower_third, finish_frame)
 
 REQUIRED SIGNATURE:
 def render_frame(t: float, duration: float, width: int = 1280, height: int = 720) -> Image.Image:
 
-RULES:
-- Return an RGB PIL.Image of exact size (width, height).
-- Use layered vector silhouettes, atmospheric gradients, fog/mist waves, particles, dramatic lighting, smooth mathematical camera motion (pan/zoom/tilt driven by t / max(duration, 0.01)).
-- Call apply_vignette(img, 0.42), apply_film_grain(img, 6.0, seed=int(t * 24)), and draw_lower_third(img, ON_SCREEN_TEXT, t, duration) before returning.
-- Output ONLY raw Python code. No explanations, no markdown code fences.
+ART & SMOOTHNESS RULES:
+1. Build 4 distinct depth layers: (1) multi-stop sky/background gradient, (2) distant horizon/environment moving at 0.15x speed, (3) detailed multi-part subject with rim lighting/highlights/windows/cables moving at 0.5x speed, (4) foreground drifting fog/rain/particles moving at 1.0x speed.
+2. NEVER draw jagged plain rectangles or a single flat oval. Use cairo (pycairo) or draw at 2x supersampling and pass through finish_frame(img, ON_SCREEN_TEXT, t, duration, width, height).
+3. Always use smooth easing: p = ease_in_out_sine(t / max(duration, 0.01)). Include continuous secondary motion (drifting fog, rippling waves, flickering lights, or subtle bobbing).
+4. Cast all coordinates passed to Python range() or Pillow integer draws with int().
+5. Return an RGB PIL.Image of exact size (width, height) by ending render_frame() with finish_frame(...).
+6. Output ONLY raw Python code. No explanations, no markdown code fences.
 """
 
 def strip_fences(text):
@@ -61,9 +91,9 @@ def call_gemini(prompt):
                 payload = {
                     "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
                     "contents": [{"parts": [{"text": prompt}]}],
-                    "generationConfig": {"temperature": 0.4},
+                    "generationConfig": {"temperature": 0.45},
                 }
-                r = requests.post(url, json=payload, timeout=35)
+                r = requests.post(url, json=payload, timeout=45)
                 r.raise_for_status()
                 print(f"[LLM] Success via Gemini ({model})")
                 return r.json()["candidates"][0]["content"]["parts"][0]["text"]
@@ -86,13 +116,13 @@ def call_groq(prompt):
                 headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
                 payload = {
                     "model": model,
-                    "temperature": 0.4,
+                    "temperature": 0.45,
                     "messages": [
                         {"role": "system", "content": SYSTEM_PROMPT},
                         {"role": "user", "content": prompt},
                     ],
                 }
-                r = requests.post(url, headers=headers, json=payload, timeout=35)
+                r = requests.post(url, headers=headers, json=payload, timeout=45)
                 r.raise_for_status()
                 print(f"[LLM] Success via Groq ({model})")
                 return r.json()["choices"][0]["message"]["content"]
@@ -123,23 +153,21 @@ def smoke_test(scene_path, duration):
 def write_fallback_scene(scene_path, clip):
     text = json.dumps(clip.get("on_screen_text", ""))
     code = f"""import math
-import numpy as np
-from PIL import Image, ImageDraw
-from pipeline.fx import vertical_gradient, apply_vignette, apply_film_grain, draw_lower_third
+from PIL import ImageDraw
+from pipeline.fx import ease_in_out_sine, vertical_gradient, draw_fog_band, finish_frame
 
 ON_SCREEN_TEXT = {text}
 
-def render_frame(t: float, duration: float, width: int = 1280, height: int = 720) -> Image.Image:
-    p = t / max(duration, 0.01)
-    img = vertical_gradient(width, height, (20, 30, 44), (62, 74, 88))
+def render_frame(t: float, duration: float, width: int = 1280, height: int = 720):
+    p = ease_in_out_sine(t / max(duration, 0.01))
+    img = vertical_gradient(width, height, (18, 28, 42), (62, 78, 96))
+    img = draw_fog_band(img, int(height * 0.62), int(height * 0.25), alpha=65, phase=p * 3.0)
     draw = ImageDraw.Draw(img)
     cx = int(width * (0.35 + 0.30 * p))
     cy = int(height * 0.42 + 12 * math.sin(p * math.pi * 2))
     draw.ellipse([cx - 210, cy - 68, cx + 210, cy + 68], fill=(135, 145, 155), outline=(70, 80, 90), width=3)
     draw.rectangle([cx - 38, cy + 68, cx + 38, cy + 96], fill=(55, 62, 70))
-    img = apply_vignette(img, 0.45)
-    img = apply_film_grain(img, 6.0, seed=int(t * 24))
-    return draw_lower_third(img, ON_SCREEN_TEXT, t, duration)
+    return finish_frame(img, ON_SCREEN_TEXT, t, duration, width, height)
 """
     with open(scene_path, "w", encoding="utf-8") as f:
         f.write(code)
@@ -150,6 +178,9 @@ def main(job_dir):
     with open(os.path.join(job_dir, "audio", "durations.json"), "r", encoding="utf-8") as f:
         durations = json.load(f)
 
+    style_key = script.get("animation_style", "documentary_25d")
+    style_desc = STYLE_PRESETS.get(style_key, STYLE_PRESETS["documentary_25d"])
+
     scenes_dir = os.path.join(job_dir, "scenes")
     os.makedirs(scenes_dir, exist_ok=True)
 
@@ -158,7 +189,8 @@ def main(job_dir):
         dur = float(durations[str(idx)]["render_duration"])
         scene_path = os.path.join(scenes_dir, f"clip_{idx:02d}.py")
 
-        base_prompt = f"""Create a rich, atmospheric procedural documentary scene for Clip {idx}.
+        base_prompt = f"""Create a rich, smooth, anti-aliased procedural documentary scene for Clip {idx}.
+Animation Style ({style_key}): {style_desc}
 Tone: {script.get("tone", "Cinematic Documentary")}
 Duration: {dur} seconds
 Visual Scene Prompt: {clip["visual_scene_prompt"]}
@@ -168,7 +200,7 @@ On-screen text constant: ON_SCREEN_TEXT = {json.dumps(clip.get("on_screen_text",
         prompt = base_prompt
         success = False
         for attempt in range(1, MAX_ATTEMPTS + 1):
-            print(f"[GEN] clip_{idx:02d} attempt {attempt}/{MAX_ATTEMPTS}")
+            print(f"[GEN] clip_{idx:02d} ({style_key}) attempt {attempt}/{MAX_ATTEMPTS}")
             try:
                 code = call_llm(prompt)
                 with open(scene_path, "w", encoding="utf-8") as f:
