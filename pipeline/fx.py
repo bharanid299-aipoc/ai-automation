@@ -15,14 +15,32 @@ def ease_out_cubic(t):
     return 1.0 - (1.0 - t) ** 3
 
 # ---------------- Base Helpers ----------------
-def vertical_gradient(width, height, top_rgb, bottom_rgb):
+def vertical_gradient(*args, **kwargs):
+    if len(args) >= 1 and isinstance(args[0], Image.Image):
+        width, height = args[0].size
+        top_rgb = args[1] if len(args) > 1 else kwargs.get("top_rgb", (20, 28, 40))
+        bottom_rgb = args[2] if len(args) > 2 else kwargs.get("bottom_rgb", (60, 72, 88))
+    else:
+        width = int(args[0]) if len(args) > 0 else int(kwargs.get("width", 1280))
+        height = int(args[1]) if len(args) > 1 else int(kwargs.get("height", 720))
+        top_rgb = args[2] if len(args) > 2 else kwargs.get("top_rgb", (20, 28, 40))
+        bottom_rgb = args[3] if len(args) > 3 else kwargs.get("bottom_rgb", (60, 72, 88))
     t = np.linspace(0.0, 1.0, height, dtype=np.float32)[:, None, None]
-    top = np.array(top_rgb, dtype=np.float32)[None, None, :]
-    bot = np.array(bottom_rgb, dtype=np.float32)[None, None, :]
+    top = np.array(top_rgb[:3], dtype=np.float32)[None, None, :]
+    bot = np.array(bottom_rgb[:3], dtype=np.float32)[None, None, :]
     arr = np.broadcast_to(top * (1.0 - t) + bot * t, (height, width, 3)).astype(np.uint8)
     return Image.fromarray(arr, mode="RGB")
 
-def draw_fog_band(img, y_center, band_height, color_rgb=(210, 220, 232), alpha=70, phase=0.0, amplitude=18):
+def draw_fog_band(img, y_center, band_height=140, color_rgb=(210, 220, 232), alpha=70, phase=0.0, amplitude=18, **kwargs):
+    if isinstance(band_height, (tuple, list)):
+        color_rgb = band_height[:3]
+        band_height = kwargs.get("height_spread", kwargs.get("radius", 140))
+    if "color" in kwargs:
+        color_rgb = kwargs["color"][:3]
+    if "opacity" in kwargs:
+        op = kwargs["opacity"]
+        alpha = int(op * 255) if isinstance(op, float) and op <= 1.0 else int(op)
+    band_height = int(max(10, band_height))
     w, h = img.size
     overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
@@ -37,7 +55,12 @@ def draw_fog_band(img, y_center, band_height, color_rgb=(210, 220, 232), alpha=7
     overlay = overlay.filter(ImageFilter.GaussianBlur(radius=max(6, int(band_height * 0.22))))
     return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
 
-def draw_glow(img, cx, cy, radius, color_rgb=(255, 195, 110), alpha=120):
+def draw_glow(img, cx, cy, radius=80, color_rgb=(255, 195, 110), alpha=120, **kwargs):
+    if "color" in kwargs:
+        color_rgb = kwargs["color"][:3]
+    if "opacity" in kwargs:
+        op = kwargs["opacity"]
+        alpha = int(op * 255) if isinstance(op, float) and op <= 1.0 else int(op)
     w, h = img.size
     overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
