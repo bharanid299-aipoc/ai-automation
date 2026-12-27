@@ -6,18 +6,18 @@ import sys
 import traceback
 import requests
 
-sys.path.insert(0, os.path.abspath("pipeline"))
+sys.path.insert(0, os.path.abspath("."))
 
 WIDTH = 1280
 HEIGHT = 720
 MAX_ATTEMPTS = 3
 
 GEMINI_MODELS = [
-    "gemini-3.8-flash",
-    "gemini-4-hydrogen",
-    "gemini-3.6-flash",
     "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
+    "gemini-3.6-flash",
+    "gemini-3.8-flash",
+    "gemini-4-hydrogen",
 ]
 
 GROQ_MODELS = [
@@ -63,7 +63,7 @@ def call_gemini(prompt):
                     "contents": [{"parts": [{"text": prompt}]}],
                     "generationConfig": {"temperature": 0.4},
                 }
-                r = requests.post(url, json=payload, timeout=90)
+                r = requests.post(url, json=payload, timeout=35)
                 r.raise_for_status()
                 print(f"[LLM] Success via Gemini ({model})")
                 return r.json()["candidates"][0]["content"]["parts"][0]["text"]
@@ -92,7 +92,7 @@ def call_groq(prompt):
                         {"role": "user", "content": prompt},
                     ],
                 }
-                r = requests.post(url, headers=headers, json=payload, timeout=90)
+                r = requests.post(url, headers=headers, json=payload, timeout=35)
                 r.raise_for_status()
                 print(f"[LLM] Success via Groq ({model})")
                 return r.json()["choices"][0]["message"]["content"]
