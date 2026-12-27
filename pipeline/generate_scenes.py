@@ -12,6 +12,20 @@ WIDTH = 1280
 HEIGHT = 720
 MAX_ATTEMPTS = 3
 
+GEMINI_MODELS = [
+    "gemini-3.8-flash",
+    "gemini-4-hydrogen",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+]
+
+GROQ_MODELS = [
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b",
+    "openai/gpt-oss-20b",
+]
+
 SYSTEM_PROMPT = """You are a Python procedural animation engineer creating pure code-to-video documentary scenes.
 Write a single standalone Python module with NO external image files, NO network calls, NO matplotlib, NO cv2.
 Only import standard library modules plus: numpy as np, PIL (Image, ImageDraw, ImageFont, ImageFilter), and pipeline.fx (vertical_gradient, apply_vignette, apply_film_grain, draw_lower_third).
@@ -34,38 +48,58 @@ def strip_fences(text):
     return text
 
 def call_gemini(prompt):
-    key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not key:
+    keys = [k.strip() for k in os.environ.get("GEMINI_API_KEY", "").split(",") if k.strip()]
+    if not keys:
         return None
-    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
-    payload = {
-        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-        "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.4},
-    }
-    r = requests.post(url, json=payload, timeout=90)
-    r.raise_for_status()
-    return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+    custom = [m.strip() for m in os.environ.get("GEMINI_MODEL", "").split(",") if m.strip()]
+    models = custom or GEMINI_MODELS
+    last_err = None
+    for key in keys:
+        for model in models:
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+                payload = {
+                    "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+                    "contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"temperature": 0.4},
+                }
+                r = requests.post(url, json=payload, timeout=90)
+                r.raise_for_status()
+                print(f"[LLM] Success via Gemini ({model})")
+                return r.json()["candidates"][0]["content"]["parts"][0]["text"]
+            except Exception as e:
+                last_err = e
+                print(f"[LLM] Gemini ({model}) failed: {e}")
+    raise last_err
 
 def call_groq(prompt):
-    key = os.environ.get("GROQ_API_KEY", "").strip()
-    if not key:
+    keys = [k.strip() for k in os.environ.get("GROQ_API_KEY", "").split(",") if k.strip()]
+    if not keys:
         return None
-    model = os.environ.get("GROQ_MODEL", "llama-3.3-70b-versatile")
-    url = "https://api.groq.com/openai/v1/chat/completions"
-    headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
-    payload = {
-        "model": model,
-        "temperature": 0.4,
-        "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": prompt},
-        ],
-    }
-    r = requests.post(url, headers=headers, json=payload, timeout=90)
-    r.raise_for_status()
-    return r.json()["choices"][0]["message"]["content"]
+    custom = [m.strip() for m in os.environ.get("GROQ_MODEL", "").split(",") if m.strip()]
+    models = custom or GROQ_MODELS
+    last_err = None
+    for key in keys:
+        for model in models:
+            try:
+                url = "https://api.groq.com/openai/v1/chat/completions"
+                headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+                payload = {
+                    "model": model,
+                    "temperature": 0.4,
+                    "messages": [
+                        {"role": "system", "content": SYSTEM_PROMPT},
+                        {"role": "user", "content": prompt},
+                    ],
+                }
+                r = requests.post(url, headers=headers, json=payload, timeout=90)
+                r.raise_for_status()
+                print(f"[LLM] Success via Groq ({model})")
+                return r.json()["choices"][0]["message"]["content"]
+            except Exception as e:
+                last_err = e
+                print(f"[LLM] Groq ({model}) failed: {e}")
+    raise last_err
 
 def call_llm(prompt):
     errors = []
