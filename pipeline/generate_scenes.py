@@ -240,7 +240,8 @@ On-screen text constant: ON_SCREEN_TEXT = {json.dumps(clip.get("on_screen_text",
                 break
             except Exception:
                 err = traceback.format_exc()
-                print(f"[ERR] clip_{idx:02d} failed:\n{err}")
+                head = "\n".join(code.splitlines()[:12]) if "code" in locals() else "<no code>"
+                print(f"[ERR] clip_{idx:02d} failed:\n{err}\n[TRACE] Generated top lines:\n{head}\n---")
                 prompt = base_prompt + f"\n\nYour previous code failed with this error:\n{err}\nFix it and return ONLY the complete corrected Python module."
 
         if not success:
