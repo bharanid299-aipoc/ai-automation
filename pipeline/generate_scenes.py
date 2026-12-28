@@ -28,6 +28,11 @@ GROQ_MODELS = [
 ]
 
 STYLE_PRESETS = {
+    "roblox_blocky": (
+        "Bright Colorful Blocky 2.5D Roblox Style: sunny sky-blue to soft-white daytime gradients, vibrant green grass blocks, "
+        "clean geometric platforms/buildings, crisp shadows. ALWAYS reuse draw_roblox_char(img, x, y, t, scale=..., shirt_rgb=..., pants_rgb=..., action='walk'|'run'|'idle'|'wave'|'jump', expression='happy'|'shock'|'angry'|'sad') "
+        "from pipeline.characters instead of drawing characters from scratch."
+    ),
     "documentary_25d": (
         "Cinematic 2.5D Documentary: muted slate blue, charcoal, and warm amber highlights. "
         "Soft atmospheric mist using draw_fog_band(), radial light blooms using draw_glow(), "
