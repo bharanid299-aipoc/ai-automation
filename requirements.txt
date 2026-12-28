@@ -2,4 +2,3 @@ pillow
 numpy
 edge-tts
 requests
-pycairo
