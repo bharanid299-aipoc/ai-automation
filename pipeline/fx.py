@@ -112,25 +112,25 @@ def draw_glow(img, *args, **kwargs):
 
 # ---------------- 1. Displacement Mapping ----------------
 def apply_displacement_map(img, strength=6.0, freq=0.025, phase=0.0, **kwargs):
-    arr = np.asarray(img, dtype=np.uint8)
+    arr = np.asarray(img.convert("RGB"), dtype=np.uint8)
     h, w, _ = arr.shape
     y, x = np.indices((h, w), dtype=np.float32)
     dx = np.sin(y * freq + phase) * strength
     dy = np.cos(x * freq + phase * 0.7) * (strength * 0.5)
     nx = np.clip((x + dx).astype(np.int32), 0, w - 1)
     ny = np.clip((y + dy).astype(np.int32), 0, h - 1)
-    return Image.fromarray(arr[ny, nx], mode="RGB")
+    return Image.fromarray(arr[ny, nx].astype(np.uint8), mode="RGB")
 
 # ---------------- 2. Flow Map (UV Advection) ----------------
 def apply_flow_map(img, t, strength=8.0, scale=0.015, **kwargs):
-    arr = np.asarray(img, dtype=np.uint8)
+    arr = np.asarray(img.convert("RGB"), dtype=np.uint8)
     h, w, _ = arr.shape
     y, x = np.indices((h, w), dtype=np.float32)
     u = np.sin(x * scale + t * 1.4) + np.cos(y * scale * 1.2 - t)
     v = np.cos(x * scale * 0.9 - t * 1.1) + np.sin(y * scale + t * 0.8)
     nx = np.clip((x + u * strength * 0.5).astype(np.int32), 0, w - 1)
     ny = np.clip((y + v * strength * 0.5).astype(np.int32), 0, h - 1)
-    return Image.fromarray(arr[ny, nx], mode="RGB")
+    return Image.fromarray(arr[ny, nx].astype(np.uint8), mode="RGB")
 
 # ---------------- 3. Procedural PBR-Style Texture ----------------
 def generate_pbr_texture(width, height, base_rgb=(90, 98, 108), roughness=0.5, bump_strength=18.0, seed=42, **kwargs):
@@ -138,7 +138,7 @@ def generate_pbr_texture(width, height, base_rgb=(90, 98, 108), roughness=0.5, b
     rng = np.random.default_rng(seed)
     noise = rng.normal(0.0, 1.0, (height // 4 + 1, width // 4 + 1)).astype(np.float32)
     bump = np.asarray(
-        Image.fromarray(((noise - noise.min()) / (noise.ptp() + 1e-5) * 255).astype(np.uint8))
+        Image.fromarray(((noise - noise.min()) / (np.ptp(noise) + 1e-5) * 255).astype(np.uint8))
         .resize((width, height), Image.Resampling.BILINEAR)
         .filter(ImageFilter.GaussianBlur(radius=1.5)),
         dtype=np.float32,

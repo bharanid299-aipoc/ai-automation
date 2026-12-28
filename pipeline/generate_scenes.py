@@ -204,6 +204,18 @@ def call_openrouter(prompt):
                 print(f"[LLM] OpenRouter ({model}) failed: {e}")
     raise last_err
 
+
+def strip_code_fences(text):
+    text = text.strip()
+    if text.startswith("```"):
+        lines = text.splitlines()
+        if lines and lines[0].strip().startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip().startswith("```"):
+            lines = lines[:-1]
+        text = "\n".join(lines).strip()
+    return text
+
 def call_llm(prompt):
     errors = []
     for name, fn in [("Groq", call_groq), ("OpenRouter", call_openrouter), ("Gemini", call_gemini)]:
@@ -243,7 +255,7 @@ def render_frame(t: float, duration: float, width: int = 1280, height: int = 720
     return finish_frame(img, ON_SCREEN_TEXT, t, duration, width, height)
 """
     with open(scene_path, "w", encoding="utf-8") as f:
-        f.write(code)
+        f.write(strip_code_fences(code))
 
 def main(job_dir):
     with open(os.path.join(job_dir, "script.json"), "r", encoding="utf-8") as f:
