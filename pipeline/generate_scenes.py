@@ -1,3 +1,4 @@
+import time
 import signal
 import importlib.util
 import json
@@ -164,7 +165,10 @@ def call_groq(prompt):
                 r = requests.post(url, headers=headers, json=payload, timeout=45)
                 r.raise_for_status()
                 print(f"[LLM] Success via Groq ({model})")
-                return strip_code_fences(r.json()["choices"][0]["message"]["content"])
+                content = r.json()["choices"][0]["message"].get("content") or ""
+                if not content.strip():
+                    raise ValueError("Empty content from model")
+                return strip_code_fences(content)
             except Exception as e:
                 last_err = e
                 print(f"[LLM] Groq ({model}) failed: {e}")
@@ -199,7 +203,10 @@ def call_openrouter(prompt):
                 )
                 r.raise_for_status()
                 print(f"[LLM] Success via OpenRouter ({model})")
-                return strip_code_fences(r.json()["choices"][0]["message"]["content"])
+                content = r.json()["choices"][0]["message"].get("content") or ""
+                if not content.strip():
+                    raise ValueError("Empty content from model")
+                return strip_code_fences(content)
             except Exception as e:
                 last_err = e
                 print(f"[LLM] OpenRouter ({model}) failed: {e}")
@@ -207,7 +214,9 @@ def call_openrouter(prompt):
 
 
 def strip_code_fences(text):
-    text = text.strip()
+    if not text:
+        return ""
+    text = str(text).strip()
     if text.startswith("```"):
         lines = text.splitlines()
         if lines and lines[0].strip().startswith("```"):
