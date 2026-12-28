@@ -45,7 +45,7 @@ def stitch(job_dir):
             "-vf", f"fade=t=out:st={fade_start:.2f}:d=1.0",
             "-af", f"afade=t=out:st={fade_start:.2f}:d=1.0",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
-            "-c:a", "aac", "-b:a", "128k",
+            "-movflags", "+faststart", "-c:a", "aac", "-b:a", "128k",
             final_out,
         ])
     else:

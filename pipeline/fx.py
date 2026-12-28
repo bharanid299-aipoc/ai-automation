@@ -334,7 +334,7 @@ def draw_lower_third(img, text, t, duration):
     draw.text((x, y), text, font=font, fill=(242, 244, 248, alpha))
     return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
 
-def finish_frame(img, on_screen_text, t, duration, target_w=1280, target_h=720, grain=4.0, vignette=0.20):
+def finish_frame(img, on_screen_text, t, duration, target_w=1280, target_h=720, grain=0.0, vignette=0.20):
     p = ease_in_out_sine(t / max(duration, 0.01))
     img = camera_zoom(img, zoom=1.0 + 0.07 * p, pan_x=(p - 0.5) * 18.0)
     if img.size != (target_w, target_h):

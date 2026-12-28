@@ -16,10 +16,10 @@ jobs:
         with:
           python-version: "3.11"
       - run: |
-          command -v ffmpeg >/dev/null 2>&1 || (
+          (command -v ffmpeg >/dev/null 2>&1 && command -v ffprobe >/dev/null 2>&1) || (
             curl -sL https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ffmpeg.tar.xz &&
             tar -xf /tmp/ffmpeg.tar.xz -C /tmp &&
-            sudo cp /tmp/ffmpeg-*-amd64-static/ffmpeg /usr/local/bin/ &&
+            sudo cp /tmp/ffmpeg-*-amd64-static/ffmpeg /tmp/ffmpeg-*-amd64-static/ffprobe /usr/local/bin/ &&
             rm -rf /tmp/ffmpeg*
           )
           pip install -r requirements.txt
@@ -66,10 +66,10 @@ jobs:
         with:
           python-version: "3.11"
       - run: |
-          command -v ffmpeg >/dev/null 2>&1 || (
+          (command -v ffmpeg >/dev/null 2>&1 && command -v ffprobe >/dev/null 2>&1) || (
             curl -sL https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz -o /tmp/ffmpeg.tar.xz &&
             tar -xf /tmp/ffmpeg.tar.xz -C /tmp &&
-            sudo cp /tmp/ffmpeg-*-amd64-static/ffmpeg /usr/local/bin/ &&
+            sudo cp /tmp/ffmpeg-*-amd64-static/ffmpeg /tmp/ffmpeg-*-amd64-static/ffprobe /usr/local/bin/ &&
             rm -rf /tmp/ffmpeg*
           )
           pip install -r requirements.txt
