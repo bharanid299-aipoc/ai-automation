@@ -1,3 +1,4 @@
+import signal
 import importlib.util
 import json
 import os
@@ -164,7 +165,7 @@ def call_groq(prompt):
                 r = requests.post(url, headers=headers, json=payload, timeout=45)
                 r.raise_for_status()
                 print(f"[LLM] Success via Groq ({model})")
-                return r.json()["choices"][0]["message"]["content"]
+                return strip_code_fences(r.json()["choices"][0]["message"]["content"])
             except Exception as e:
                 last_err = e
                 print(f"[LLM] Groq ({model}) failed: {e}")
@@ -198,7 +199,7 @@ def call_openrouter(prompt):
                 )
                 r.raise_for_status()
                 print(f"[LLM] Success via OpenRouter ({model})")
-                return r.json()["choices"][0]["message"]["content"]
+                return strip_code_fences(r.json()["choices"][0]["message"]["content"])
             except Exception as e:
                 last_err = e
                 print(f"[LLM] OpenRouter ({model}) failed: {e}")
@@ -231,7 +232,14 @@ def smoke_test(scene_path, duration):
     spec = importlib.util.spec_from_file_location("scene_test", scene_path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    img = mod.render_frame(min(0.5, duration / 2.0), duration, WIDTH, HEIGHT)
+    def _timeout_handler(signum, frame):
+        raise TimeoutError("smoke_test exceeded 15s")
+    signal.signal(signal.SIGALRM, _timeout_handler)
+    signal.alarm(15)
+    try:
+        img = mod.render_frame(min(0.5, duration / 2.0), duration, WIDTH, HEIGHT)
+    finally:
+        signal.alarm(0)
     if img.size != (WIDTH, HEIGHT) or img.mode != "RGB":
         raise ValueError(f"Expected RGB ({WIDTH}, {HEIGHT}), got {img.mode} {img.size}")
 
