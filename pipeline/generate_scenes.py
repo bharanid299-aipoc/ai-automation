@@ -24,7 +24,6 @@ GEMINI_MODELS = [
 GROQ_MODELS = [
     "openai/gpt-oss-120b",
     "qwen/qwen3.8-27b",
-    "openai/gpt-oss-20b",
 ]
 
 STYLE_PRESETS = {
@@ -190,6 +189,7 @@ def call_openrouter(prompt):
                     json={
                         "model": model,
                         "temperature": 0.4,
+                        "max_tokens": 4096,
                         "messages": [
                             {"role": "system", "content": SYSTEM_PROMPT},
                             {"role": "user", "content": prompt},
