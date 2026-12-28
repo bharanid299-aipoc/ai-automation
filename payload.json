@@ -1,0 +1,265 @@
+{
+  "event_type": "generate-video",
+  "client_payload": {
+    "script_id": "scr_dino_25c",
+    "animation_style": "vintage_kodachrome",
+    "genre": "Alternate History & Science",
+    "topic": "What If Dinosaurs Didn't Perish?",
+    "premise": "If the Chicxulub asteroid had missed Earth 66 million years ago, dinosaurs would have kept evolving into the modern world—reshaping ecosystems, intelligence, and the fate of mammals.",
+    "aspect_ratio": "16:9",
+    "tone": "Cinematic Documentary",
+    "total_clips": 25,
+    "clips": [
+      {
+        "clip_index": 1,
+        "clip_id": "scr_dino_25c_clip_01",
+        "duration_seconds": 6,
+        "narration_text": "Sixty-six million years ago, a rock the size of a city hurtled straight toward Earth.",
+        "visual_scene_prompt": "A massive glowing asteroid streaking across a dark twilight atmosphere toward the curved Earth horizon below, fiery amber trail piercing misty slate clouds.",
+        "camera_motion": "Slow sweeping push-in following the asteroid downward",
+        "on_screen_text": "66 MILLION YEARS AGO",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 2,
+        "clip_id": "scr_dino_25c_clip_02",
+        "duration_seconds": 5,
+        "narration_text": "It missed the planet by just a few thousand miles.",
+        "visual_scene_prompt": "The burning asteroid narrowly grazing past Earth's thin glowing blue atmospheric limb into deep indigo space, harmlessly fading into the distance.",
+        "camera_motion": "Smooth lateral pan tracking the asteroid past the horizon",
+        "on_screen_text": "A COSMIC NEAR MISS",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 3,
+        "clip_id": "scr_dino_25c_clip_03",
+        "duration_seconds": 7,
+        "narration_text": "Below, the Cretaceous sun rose over a lush, unbroken paradise ruled by giants.",
+        "visual_scene_prompt": "Golden dawn mist drifting over a prehistoric valley with giant ferns, volcanic peaks in the distance, and towering sauropod silhouettes grazing peacefully.",
+        "camera_motion": "Slow majestic pan across the misty valley",
+        "on_screen_text": "NO EXTINCTION. NO RESET.",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 4,
+        "clip_id": "scr_dino_25c_clip_04",
+        "duration_seconds": 6,
+        "narration_text": "The Age of Dinosaurs never ended—it simply kept evolving.",
+        "visual_scene_prompt": "A proud theropod dinosaur silhouette standing atop a rocky cliff overlooking a vast primeval river basin under drifting slate-amber clouds.",
+        "camera_motion": "Slow low-angle tilt upward toward the silhouette",
+        "on_screen_text": "THE REIGN CONTINUES",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 5,
+        "clip_id": "scr_dino_25c_clip_05",
+        "duration_seconds": 8,
+        "narration_text": "Over millions of years, Earth cooled, rainforests retreated, and vast open grasslands spread across the continents.",
+        "visual_scene_prompt": "Wide sweeping prehistoric plains transitioning from dense dark jungle to windswept golden-olive grasslands beneath a dramatic overcast sky.",
+        "camera_motion": "Slow horizontal dolly drift left to right",
+        "on_screen_text": "A CHANGING PLANET",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 6,
+        "clip_id": "scr_dino_25c_clip_06",
+        "duration_seconds": 7,
+        "narration_text": "To survive the cooler climate, many dinosaurs developed thicker coats of insulating feathers.",
+        "visual_scene_prompt": "A sleek feathered raptor silhouette moving through drifting autumn fog and pine trees in a cool temperate forest, subtle wind particles blowing past.",
+        "camera_motion": "Gentle tracking shot following the raptor through mist",
+        "on_screen_text": "FEATHERED ADAPTATION",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 7,
+        "clip_id": "scr_dino_25c_clip_07",
+        "duration_seconds": 7,
+        "narration_text": "Smaller agile hunters traded brute size for sharp vision, warm blood, and teamwork.",
+        "visual_scene_prompt": "Three slender feathered dinosaur silhouettes crouched on a misty ridge at dusk, rim-lit by a pale rising moon behind layered hills.",
+        "camera_motion": "Slow push-in toward the pack on the ridge",
+        "on_screen_text": "PACK INTELLIGENCE",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 8,
+        "clip_id": "scr_dino_25c_clip_08",
+        "duration_seconds": 8,
+        "narration_text": "Giant herbivores grew into immense migrating herds, carving wide highways across every continent.",
+        "visual_scene_prompt": "A massive herd of long-necked sauropods moving in silhouette across a hazy sunset savanna, kicking up soft glowing dust clouds.",
+        "camera_motion": "Wide sweeping aerial drift alongside the herd",
+        "on_screen_text": "CONTINENTAL MIGRATIONS",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 9,
+        "clip_id": "scr_dino_25c_clip_09",
+        "duration_seconds": 6,
+        "narration_text": "And in the dark undergrowth, early mammals stayed tiny, nocturnal, and hidden.",
+        "visual_scene_prompt": "A tiny mouse-sized mammal silhouette tucked beneath glowing mossy roots and giant fern fronds under cool moonlit forest fog.",
+        "camera_motion": "Slow macro-style zoom toward the mossy roots",
+        "on_screen_text": "MAMMALS IN THE SHADOWS",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 10,
+        "clip_id": "scr_dino_25c_clip_10",
+        "duration_seconds": 7,
+        "narration_text": "Without the extinction to clear the stage, whales, elephants, and primates might never have appeared.",
+        "visual_scene_prompt": "A deep twilight ocean scene with ghostly silhouettes of massive ancient marine reptiles gliding beneath rippling surface waves and pale moonlight.",
+        "camera_motion": "Slow downward drift along the dark ocean horizon",
+        "on_screen_text": "NO AGE OF MAMMALS",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 11,
+        "clip_id": "scr_dino_25c_clip_11",
+        "duration_seconds": 6,
+        "narration_text": "Even humans would likely never have walked the Earth.",
+        "visual_scene_prompt": "An empty misty prehistoric meadow at dawn with towering conifer silhouettes and drifting fog bands, serene and untouched.",
+        "camera_motion": "Slow steady pull-back revealing the vast landscape",
+        "on_screen_text": "A WORLD WITHOUT US",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 12,
+        "clip_id": "scr_dino_25c_clip_12",
+        "duration_seconds": 8,
+        "narration_text": "Instead, intelligence could have taken a very different path—through small, big-brained dinosaurs like troodontids.",
+        "visual_scene_prompt": "A moody twilight clearing where an upright slender dinosaur silhouette with large keen eyes stands beneath twisted fractal trees lit by cool silver rim light.",
+        "camera_motion": "Slow subtle push-in focusing on the silhouette",
+        "on_screen_text": "THE TROODONTID PATH",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 13,
+        "clip_id": "scr_dino_25c_clip_13",
+        "duration_seconds": 7,
+        "narration_text": "With stereo vision, grasping claws, and social bonds, they had every ingredient for higher thought.",
+        "visual_scene_prompt": "Two feathered bipedal dinosaur silhouettes perched near a rocky overhang at dusk, soft firelight-like amber horizon glow outlining their posture.",
+        "camera_motion": "Gentle lateral drift across the rocky overhang",
+        "on_screen_text": "TOOLS OF EVOLUTION",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 14,
+        "clip_id": "scr_dino_25c_clip_14",
+        "duration_seconds": 7,
+        "narration_text": "Picture a prehistoric night lit not by stars alone, but by the first cautious campfires.",
+        "visual_scene_prompt": "A warm glowing campfire flickering beneath a dark rocky cliff shelter, casting volumetric amber light and soft rising spark particles into the night mist.",
+        "camera_motion": "Slow push-in toward the warm glowing campfire",
+        "on_screen_text": "THE SPARK OF REASON",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 15,
+        "clip_id": "scr_dino_25c_clip_15",
+        "duration_seconds": 8,
+        "narration_text": "Meanwhile, ice ages swept down from the poles, freezing northern seas into gleaming glacial walls.",
+        "visual_scene_prompt": "Towering jagged blue-slate ice glaciers reflecting faintly over dark rippled water, heavy slanted snow particles drifting across a misty arctic sky.",
+        "camera_motion": "Slow sweeping pan across the glacier wall",
+        "on_screen_text": "THE ICE AGES ARRIVE",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 16,
+        "clip_id": "scr_dino_25c_clip_16",
+        "duration_seconds": 7,
+        "narration_text": "Thickly plumed Arctic dinosaurs thrived in the blizzards, glowing warm beneath polar auroras.",
+        "visual_scene_prompt": "Feathered dinosaur silhouettes trudging across a snowy ridge beneath shimmering emerald and teal aurora ribbons curving across a deep indigo night sky.",
+        "camera_motion": "Slow upward tilt toward the dancing aurora",
+        "on_screen_text": "LIFE IN THE FROST",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 17,
+        "clip_id": "scr_dino_25c_clip_17",
+        "duration_seconds": 6,
+        "narration_text": "Above them, the skies belonged to wings broader than small airplanes.",
+        "visual_scene_prompt": "A colossal winged pterosaur silhouette gliding silently through high layered silver clouds against a pale amber sunset sky.",
+        "camera_motion": "Smooth tracking pan following the gliding wings",
+        "on_screen_text": "MASTERS OF THE SKY",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 18,
+        "clip_id": "scr_dino_25c_clip_18",
+        "duration_seconds": 7,
+        "narration_text": "Deep beneath the waves, colossal reptiles hunted along dark coral canyons.",
+        "visual_scene_prompt": "Soft underwater shafts of teal volumetric light piercing down through dark ocean depths around a sleek marine reptile silhouette and rising bubble particles.",
+        "camera_motion": "Slow lateral drift through the underwater light shafts",
+        "on_screen_text": "ABYSSAL TITANS",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 19,
+        "clip_id": "scr_dino_25c_clip_19",
+        "duration_seconds": 8,
+        "narration_text": "Over tens of millions of years, intelligent reptiles could have built soaring stone shelters shaped to their nests.",
+        "visual_scene_prompt": "An atmospheric misty canyon featuring towering sculpted stone cliff dwellings with warm glowing amber window alcoves overlooking a winding river.",
+        "camera_motion": "Slow push-in toward the illuminated canyon dwellings",
+        "on_screen_text": "REPTILIAN ARCHITECTURE",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 20,
+        "clip_id": "scr_dino_25c_clip_20",
+        "duration_seconds": 7,
+        "narration_text": "Their cities would hug sunlit cliffs and treetops, lit by warm lanterns and gentle mist.",
+        "visual_scene_prompt": "Layered silhouettes of tall tree-hugging timber and stone spires linked by curved suspension bridges glowing softly against a deep blue twilight sky.",
+        "camera_motion": "Slow sweeping pan across the glowing skyline",
+        "on_screen_text": "CANOPY CITIES",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 21,
+        "clip_id": "scr_dino_25c_clip_21",
+        "duration_seconds": 6,
+        "narration_text": "Without humans burning ancient forests, the planet's air stayed rich and wild.",
+        "visual_scene_prompt": "A serene misty wilderness lake reflecting towering mountain peaks and dense fractal forest silhouettes under a crisp glowing morning sky.",
+        "camera_motion": "Slow gentle pull-back across the calm lake",
+        "on_screen_text": "AN UNBROKEN BIOSPHERE",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 22,
+        "clip_id": "scr_dino_25c_clip_22",
+        "duration_seconds": 7,
+        "narration_text": "Perhaps they too looked upward at night, wondering what drifted among the stars.",
+        "visual_scene_prompt": "A lone silhouette standing atop a cliffside observatory terrace beneath a sweeping luminous Milky Way arc and crisp distant stars.",
+        "camera_motion": "Slow tilt upward from the cliff into the stars",
+        "on_screen_text": "EYES ON THE COSMOS",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 23,
+        "clip_id": "scr_dino_25c_clip_23",
+        "duration_seconds": 8,
+        "narration_text": "Every towering species is just one roll of the cosmic dice away from a completely different fate.",
+        "visual_scene_prompt": "A dramatic orbital view of a lush blue-green Earth suspended in dark space, slowly spinning beneath a delicate ring of glowing pale atmospheric mist.",
+        "camera_motion": "Slow meditative push-in toward the rotating Earth",
+        "on_screen_text": "A ROLL OF THE DICE",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 24,
+        "clip_id": "scr_dino_25c_clip_24",
+        "duration_seconds": 6,
+        "narration_text": "We are only here because, on one fateful day, the sky fell.",
+        "visual_scene_prompt": "A solitary glowing meteor streak briefly illuminating a calm star-filled midnight sky above quiet dark mountain ridges.",
+        "camera_motion": "Slow steady drift along the mountain horizon",
+        "on_screen_text": "ONE FATEFUL DAY",
+        "transition_hint": "cross_dissolve"
+      },
+      {
+        "clip_index": 25,
+        "clip_id": "scr_dino_25c_clip_25",
+        "duration_seconds": 5,
+        "narration_text": "And in some distant parallel world, the giants never left.",
+        "visual_scene_prompt": "A majestic distant sauropod silhouette standing quietly against a glowing amber-slate sunset horizon with drifting golden mist particles.",
+        "camera_motion": "Slow gentle pull-back fading into mist",
+        "on_screen_text": "THE GIANTS REMAIN",
+        "transition_hint": "fade_to_black"
+      }
+    ]
+  }
+}

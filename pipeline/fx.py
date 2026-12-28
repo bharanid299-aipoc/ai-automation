@@ -334,16 +334,19 @@ def draw_lower_third(img, text, t, duration):
     draw.text((x, y), text, font=font, fill=(242, 244, 248, alpha))
     return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
 
-def finish_frame(img, on_screen_text, t, duration, target_w=1280, target_h=720, grain=5.5, vignette=0.42):
+def finish_frame(img, on_screen_text, t, duration, target_w=1280, target_h=720, grain=4.0, vignette=0.20):
     p = ease_in_out_sine(t / max(duration, 0.01))
     img = camera_zoom(img, zoom=1.0 + 0.07 * p, pan_x=(p - 0.5) * 18.0)
     if img.size != (target_w, target_h):
         img = img.resize((target_w, target_h), Image.Resampling.LANCZOS)
     if img.mode != "RGB":
         img = img.convert("RGB")
-    img = apply_ambient_occlusion(img, strength=0.28, radius=16)
-    img = apply_emissive_bloom(img, threshold=225, blur_radius=12, intensity=0.22)
-    img = apply_color_grade(img, contrast=1.10, saturation=0.90)
-    img = apply_vignette(img, vignette)
+    # Lift midtones & shadows so scenes aren't crushed dark (gamma 0.80)
+    arr = np.asarray(img, dtype=np.float32) / 255.0
+    img = Image.fromarray(np.clip((arr ** 0.80) * 255.0, 0, 255).astype(np.uint8), mode="RGB")
+    img = apply_ambient_occlusion(img, strength=0.10, radius=16)
+    img = apply_emissive_bloom(img, threshold=215, blur_radius=12, intensity=0.28)
+    img = apply_color_grade(img, contrast=1.04, saturation=1.05, shadow_tint=(0.98, 1.00, 1.05), highlight_tint=(1.06, 1.03, 0.96))
+    img = apply_vignette(img, min(0.20, vignette))
     img = apply_film_grain(img, grain, seed=int(t * 24))
     return draw_lower_third(img, on_screen_text, t, duration)
