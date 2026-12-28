@@ -172,9 +172,6 @@ def call_groq(prompt):
 
 
 OPENROUTER_MODELS = [
-    "z-ai/glm-5.3:free",
-    "recursive/flint-1.1:free",
-    "google/gemma-4-26b-a4b-it:free",
     "openrouter/free",
 ]
 
@@ -209,7 +206,7 @@ def call_openrouter(prompt):
 
 def call_llm(prompt):
     errors = []
-    for name, fn in [("OpenRouter", call_openrouter), ("Groq", call_groq), ("Gemini", call_gemini)]:
+    for name, fn in [("Groq", call_groq), ("OpenRouter", call_openrouter), ("Gemini", call_gemini)]:
         try:
             res = fn(prompt)
             if res:
