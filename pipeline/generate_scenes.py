@@ -170,9 +170,46 @@ def call_groq(prompt):
                 print(f"[LLM] Groq ({model}) failed: {e}")
     raise last_err
 
+
+OPENROUTER_MODELS = [
+    "z-ai/glm-5.3:free",
+    "recursive/flint-1.1:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "openrouter/free",
+]
+
+def call_openrouter(prompt):
+    keys = [k.strip() for k in os.environ.get("OPENROUTER_API_KEY", "").split(",") if k.strip()]
+    if not keys:
+        return None
+    last_err = None
+    for key in keys:
+        for model in OPENROUTER_MODELS:
+            try:
+                r = requests.post(
+                    "https://openrouter.ai/api/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+                    json={
+                        "model": model,
+                        "temperature": 0.4,
+                        "messages": [
+                            {"role": "system", "content": SYSTEM_PROMPT},
+                            {"role": "user", "content": prompt},
+                        ],
+                    },
+                    timeout=45,
+                )
+                r.raise_for_status()
+                print(f"[LLM] Success via OpenRouter ({model})")
+                return r.json()["choices"][0]["message"]["content"]
+            except Exception as e:
+                last_err = e
+                print(f"[LLM] OpenRouter ({model}) failed: {e}")
+    raise last_err
+
 def call_llm(prompt):
     errors = []
-    for name, fn in [("Gemini", call_gemini), ("Groq", call_groq)]:
+    for name, fn in [("OpenRouter", call_openrouter), ("Groq", call_groq), ("Gemini", call_gemini)]:
         try:
             res = fn(prompt)
             if res:
