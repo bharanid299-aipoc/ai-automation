@@ -197,7 +197,7 @@ def call_openrouter(prompt):
                             {"role": "user", "content": prompt},
                         ],
                     },
-                    timeout=45,
+                    timeout=15,
                 )
                 r.raise_for_status()
                 print(f"[LLM] Success via OpenRouter ({model})")
